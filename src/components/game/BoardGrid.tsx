@@ -33,7 +33,7 @@ interface BoardGridProps {
   highlightCells?: Set<number>;
   onCellClick: (cell: number, inst: CardInst | null) => void;
   onCardInspect: (card: AnyCard, face: 'front' | 'trophy', cell: number) => void;
-  compact?: boolean;
+  size?: 'full' | 'compact' | 'mini';
 }
 
 export const BoardGrid: React.FC<BoardGridProps> = ({
@@ -46,9 +46,11 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
   highlightCells,
   onCellClick,
   onCardInspect,
-  compact = false,
+  size = 'full',
 }) => {
   const net = useMemo(() => computeNetwork(player.board), [player.board]);
+  const isMini = size === 'mini';
+  const isCompact = size === 'compact' || isMini;
 
   const previews = useMemo(() => {
     if (!placingCardId || !isOwn) return null;
@@ -60,38 +62,44 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
     return map;
   }, [placingCardId, isOwn, player.board]);
 
+  const maxW = isMini ? 'max-w-[190px]' : size === 'compact' ? 'max-w-[340px]' : 'max-w-[520px]';
+
   return (
     <div
-      className={`relative w-full mx-auto ${compact ? 'max-w-[420px]' : 'max-w-[530px]'}`}
-      style={{ perspective: compact ? undefined : 1200 }}
+      className={`relative w-full mx-auto ${maxW}`}
+      style={{ perspective: size === 'full' ? 1200 : undefined }}
     >
-      {/* Playmat Surface with Subtle 3D Tilt on Desktop */}
       <div
-        className={`relative playmat-frame rounded-[22px] border p-2 sm:p-3 transition-colors duration-500 ${
+        className={`relative playmat-frame border transition-colors duration-500 ${
+          isMini ? 'rounded-xl p-1' : size === 'compact' ? 'rounded-2xl p-1.5' : 'rounded-[22px] p-2 sm:p-2.5'
+        } ${
           isOwn
             ? state.phase === 'combat' && state.active === player.id
-              ? 'border-rose-400/40'
-              : 'border-sky-400/30'
-            : 'border-rose-500/35'
+              ? 'border-rose-400/45'
+              : 'border-sky-400/35'
+            : validAttackCells && validAttackCells.size > 0
+              ? 'border-rose-400/65 shadow-[0_0_20px_rgba(244,63,94,0.22)]'
+              : 'border-slate-700/60'
         }`}
         style={{
-          transform: compact ? undefined : 'rotateX(3.5deg)',
+          transform: size === 'full' ? 'rotateX(3deg)' : undefined,
           transformOrigin: 'center bottom',
         }}
       >
-        {/* Subtle engraved runic circle watermark on the playmat */}
-        <svg
-          viewBox="0 0 400 320"
-          className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.09]"
-          preserveAspectRatio="xMidYMid slice"
-        >
-          <circle cx="200" cy="175" r="135" fill="none" stroke="#38BDF8" strokeWidth="1.2" strokeDasharray="6 6" />
-          <circle cx="200" cy="175" r="95" fill="none" stroke="#F59E0B" strokeWidth="0.9" />
-          <line x1="200" y1="10" x2="200" y2="310" stroke="#38BDF8" strokeWidth="0.7" strokeDasharray="3 5" />
-          <line x1="20" y1="85" x2="380" y2="85" stroke="#94A3B8" strokeWidth="0.7" />
-        </svg>
+        {/* Subtle engraved runic circle watermark */}
+        {!isMini && (
+          <svg
+            viewBox="0 0 400 320"
+            className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.08]"
+            preserveAspectRatio="xMidYMid slice"
+          >
+            <circle cx="200" cy="175" r="135" fill="none" stroke="#38BDF8" strokeWidth="1.2" strokeDasharray="6 6" />
+            <circle cx="200" cy="175" r="95" fill="none" stroke="#F59E0B" strokeWidth="0.9" />
+            <line x1="200" y1="10" x2="200" y2="310" stroke="#38BDF8" strokeWidth="0.7" strokeDasharray="3 5" />
+          </svg>
+        )}
 
-        <div className="relative grid grid-cols-5 gap-1.5 sm:gap-2">
+        <div className={`relative grid grid-cols-5 ${isMini ? 'gap-0.5' : size === 'compact' ? 'gap-1' : 'gap-1.5 sm:gap-2'}`}>
           {Array.from({ length: ROWS * 5 }).map((_, idx) => {
             const inst = player.board[idx];
             const r = rowOf(idx);
@@ -121,59 +129,61 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
               <div
                 key={idx}
                 onClick={() => onCellClick(idx, inst)}
-                className={`relative aspect-[63/88] rounded-xl transition-all flex items-center justify-center ${
+                className={`relative aspect-[63/88] transition-all flex items-center justify-center ${
+                  isMini ? 'rounded-[4px]' : 'rounded-lg sm:rounded-xl'
+                } ${
                   inst
                     ? ''
                     : placingCardId && !isCore
                       ? prev?.resonance
-                        ? 'border-2 border-amber-400 bg-amber-500/22 shadow-[0_0_20px_rgba(245,158,11,0.45)] cursor-pointer'
+                        ? 'border-2 border-amber-400 bg-amber-500/22 shadow-[0_0_18px_rgba(245,158,11,0.45)] cursor-pointer'
                         : (prev?.links ?? 0) > 0
-                          ? 'border-2 border-emerald-400/90 bg-emerald-500/18 shadow-[0_0_16px_rgba(52,211,153,0.35)] cursor-pointer'
+                          ? 'border-2 border-emerald-400/90 bg-emerald-500/18 shadow-[0_0_14px_rgba(52,211,153,0.35)] cursor-pointer'
                           : 'border border-dashed border-sky-400/55 bg-sky-500/10 hover:bg-sky-500/20 cursor-pointer'
                       : isCore
                         ? 'playmat-slot border border-amber-400/40'
                         : isC3
                           ? 'playmat-slot border border-sky-400/28'
                           : r === 0
-                            ? 'playmat-slot border border-slate-600/45'
-                            : 'playmat-slot border border-slate-700/35'
+                            ? 'playmat-slot border border-slate-600/40'
+                            : 'playmat-slot border border-slate-700/30'
                 } ${isHighlighted && !inst ? 'ring-2 ring-amber-400 bg-amber-500/20 cursor-pointer' : ''}`}
               >
                 {!inst ? (
-                  <div className="flex flex-col items-center justify-center text-center pointer-events-none px-1">
-                    <span className="text-[9px] font-bold tracking-wider text-slate-500/80">
-                      {cellName(idx)}
-                    </span>
-                    {r === 0 && !prev && (
-                      <span className="text-[7px] uppercase tracking-wider text-slate-500/75">Vang.</span>
-                    )}
-                    {isC3 && !prev && r < 3 && (
-                      <span className="text-[7px] uppercase tracking-wider text-sky-400/65">Guardia</span>
-                    )}
-                    {prev && (prev.resonance || prev.links > 0) && (
-                      <span
-                        className={`mt-0.5 rounded-md px-1.5 py-0.5 text-[9px] font-black shadow ${
-                          prev.resonance
-                            ? 'bg-amber-400 text-slate-950'
-                            : 'bg-emerald-400 text-slate-950'
-                        }`}
-                      >
-                        {prev.resonance ? '✦ RES' : `+${prev.links}◈`}
+                  !isMini && (
+                    <div className="flex flex-col items-center justify-center text-center pointer-events-none px-0.5">
+                      <span className={`${size === 'compact' ? 'text-[7px]' : 'text-[9px]'} font-bold tracking-wider text-slate-500/75`}>
+                        {cellName(idx)}
                       </span>
-                    )}
-                  </div>
+                      {size === 'full' && r === 0 && !prev && (
+                        <span className="text-[7px] uppercase tracking-wider text-slate-500/70">Vang.</span>
+                      )}
+                      {size === 'full' && isC3 && !prev && r < 3 && (
+                        <span className="text-[7px] uppercase tracking-wider text-sky-400/60">Guardia</span>
+                      )}
+                      {prev && (prev.resonance || prev.links > 0) && (
+                        <span
+                          className={`mt-0.5 rounded-md px-1 py-0.5 text-[8px] font-black shadow ${
+                            prev.resonance ? 'bg-amber-400 text-slate-950' : 'bg-emerald-400 text-slate-950'
+                          }`}
+                        >
+                          {prev.resonance ? '✦ RES' : `+${prev.links}◈`}
+                        </span>
+                      )}
+                    </div>
+                  )
                 ) : (
                   cardObj && (
                     <motion.div
-                      layout
-                      initial={{ scale: 0.75, opacity: 0, y: -10 }}
+                      layout={!isMini}
+                      initial={isMini ? false : { scale: 0.78, opacity: 0, y: -8 }}
                       animate={{
                         scale: selectedCell === idx ? 1.06 : 1,
                         opacity: 1,
                         y: selectedCell === idx ? -4 : 0,
                       }}
                       transition={{ type: 'spring', stiffness: 360, damping: 24 }}
-                      className={`relative w-full h-full ${isCore ? 'drop-shadow-[0_0_14px_rgba(245,158,11,0.35)]' : 'drop-shadow-[0_8px_12px_rgba(0,0,0,0.75)]'}`}
+                      className={`relative w-full h-full ${isAttackTarget ? 'cursor-crosshair' : ''}`}
                     >
                       <GameCard
                         card={cardObj}
@@ -197,19 +207,19 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
 
                       {placingCardId && isOwn && !isCore && (
                         <div className="pointer-events-none absolute inset-0 rounded-[5.5%] bg-amber-500/20 border-2 border-amber-400/80 flex items-center justify-center">
-                          <span className="rounded bg-slate-950/90 px-1.5 py-0.5 text-[8px] font-black text-amber-300">
+                          <span className="rounded bg-slate-950/90 px-1 py-0.5 text-[8px] font-black text-amber-300">
                             REFORJAR
                           </span>
                         </div>
                       )}
 
-                      {inst.turnDmg > 0 && (
+                      {!isMini && inst.turnDmg > 0 && (
                         <span className="pointer-events-none absolute -top-1 left-1/2 -translate-x-1/2 rounded-full bg-rose-600 px-1.5 py-0.5 text-[8px] font-black text-white shadow-md border border-rose-200/70">
                           {inst.turnDmg}/{stats?.dur}
                         </span>
                       )}
 
-                      {!compact && (
+                      {!isCompact && (
                         <button
                           type="button"
                           onClick={(e) => {
@@ -235,15 +245,6 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
             preserveAspectRatio="none"
             className="pointer-events-none absolute inset-0 h-full w-full z-20 overflow-visible"
           >
-            <defs>
-              <filter id="runeGlow" x="-50%" y="-50%" width="200%" height="200%">
-                <feGaussianBlur stdDeviation="3.2" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
-            </defs>
             {net.links.map((lk, idx) => {
               const r1 = rowOf(lk.a);
               const c1 = colOf(lk.a);
@@ -255,16 +256,16 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
               const dy = lk.dir === 'v' ? 16 : 0;
               const color = RUNE_HEX[lk.color];
               return (
-                <g key={idx} filter="url(#runeGlow)" className="rune-pulse">
+                <g key={idx} className="rune-pulse">
                   <line
                     x1={mx - dx}
                     y1={my - dy}
                     x2={mx + dx}
                     y2={my + dy}
                     stroke={color}
-                    strokeWidth="7"
+                    strokeWidth={isMini ? '10' : '7'}
                     strokeLinecap="round"
-                    opacity="0.85"
+                    opacity="0.9"
                   />
                   <line
                     x1={mx - dx}
@@ -272,10 +273,10 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
                     x2={mx + dx}
                     y2={my + dy}
                     stroke="#FFFFFF"
-                    strokeWidth="2.2"
+                    strokeWidth={isMini ? '3.5' : '2.2'}
                     strokeLinecap="round"
                   />
-                  <circle cx={mx} cy={my} r="5" fill="#FFFFFF" stroke={color} strokeWidth="2.4" />
+                  <circle cx={mx} cy={my} r={isMini ? '6.5' : '5'} fill="#FFFFFF" stroke={color} strokeWidth="2.4" />
                 </g>
               );
             })}
@@ -283,22 +284,24 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
         </div>
 
         {/* Network summary footer strip */}
-        <div className="mt-2 flex items-center justify-between px-1 text-[10px] text-slate-400">
-          <div className="flex items-center gap-2.5">
-            <span>
-              ◈ Enlaces: <strong className="text-sky-300">{net.totalLinks}</strong>
-            </span>
-            <span>
-              ● Red: <strong className="text-sky-300">{net.connected.filter(Boolean).length}</strong>
-            </span>
-            <span>
-              ✦ Resonancia: <strong className="text-amber-300">{net.resonance.filter(Boolean).length}</strong>
+        {!isMini && (
+          <div className="mt-1.5 flex items-center justify-between px-1 text-[10px] text-slate-400">
+            <div className="flex items-center gap-2">
+              <span>
+                ◈ <strong className="text-sky-300">{net.totalLinks}</strong>
+              </span>
+              <span>
+                ● <strong className="text-sky-300">{net.connected.filter(Boolean).length}</strong>
+              </span>
+              <span>
+                ✦ <strong className="text-amber-300">{net.resonance.filter(Boolean).length}</strong>
+              </span>
+            </div>
+            <span className="text-[9px] uppercase tracking-wider text-slate-500 font-semibold">
+              {isOwn ? 'Tu Red Rúnica' : player.name}
             </span>
           </div>
-          <span className="text-[9px] uppercase tracking-wider text-slate-500 font-semibold">
-            {isOwn ? 'Tu Red Rúnica' : `Red de ${player.name}`}
-          </span>
-        </div>
+        )}
       </div>
     </div>
   );

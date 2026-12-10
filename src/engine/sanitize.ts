@@ -13,6 +13,11 @@ export function sanitizeStateForPlayer(state: GameState, viewerId: PlayerId | nu
     deck: [],
     deckCount: state.deck.length,
     beastDecks: { 1: [], 2: [], 3: [] },
+    beastDeckCounts: {
+      1: state.beastDecks[1].length,
+      2: state.beastDecks[2].length,
+      3: state.beastDecks[3].length,
+    },
     players: state.players.map((p) => {
       if (p.id === viewerId) {
         return { ...p, handCount: p.hand.length };

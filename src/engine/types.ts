@@ -213,6 +213,7 @@ export interface GameState {
   deck: string[];
   deckCount?: number;
   beastDecks: { 1: string[]; 2: string[]; 3: string[] };
+  beastDeckCounts?: { 1: number; 2: number; 3: number };
   beast: BeastState | null;
   beastGrave: string[];
   kills: { 1: number; 2: number; 3: number };
