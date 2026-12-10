@@ -73,7 +73,7 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
   }, [placingCardId, isOwn, player.board]);
 
   // ---- Cálculo de tamaños exactos (px) ----
-  const g = Math.max(2, Math.min(5, Math.round(box.w * 0.008)));
+  const g = box.w < 220 ? 1 : Math.max(2, Math.min(4, Math.round(box.w * 0.006)));
   const pad = g + 1;
   const cellW = Math.max(
     0,
@@ -85,8 +85,8 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
   const frameW = gridW + 2 * pad;
   const frameH = gridH + 2 * pad;
 
-  const tiny = cellW < 34;
-  const small = cellW < 54;
+  const tiny = cellW < 32;
+  const small = cellW < 50;
   const tapMode = tiny && Boolean(onBoardTap);
 
   const anyAttack = (validAttackCells?.size ?? 0) > 0;

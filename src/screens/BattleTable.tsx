@@ -320,26 +320,26 @@ export default function BattleTable({ onExit }: { onExit: () => void }) {
   const nRiv = rivals.length;
   const ratios = isDesktop
     ? nRiv === 0
-      ? { e: 0, c: 13, m: 87 }
-      : { e: 32, c: 11, m: 57 }
+      ? { e: 0, c: 15, m: 85 }
+      : { e: 37, c: 15, m: 48 }
     : nRiv === 0
-      ? { e: 0, c: 13, m: 87 }
+      ? { e: 0, c: 15, m: 85 }
       : nRiv === 1
-        ? { e: 33, c: 11, m: 56 }
+        ? { e: 36, c: 14, m: 50 }
         : nRiv === 2
-          ? { e: 27, c: 11, m: 62 }
-          : { e: 22, c: 11, m: 67 };
+          ? { e: 30, c: 14, m: 56 }
+          : { e: 25, c: 14, m: 61 };
 
   // ---- Mano: tamaño y solapamiento calculados para no necesitar scroll ----
-  const handH = isDesktop ? Math.round(vp.h * 0.23) : Math.round(vp.h * 0.18);
-  const handCardW = Math.min(Math.floor((handH - 16) * (63 / 88)), isDesktop ? 132 : 94);
+  const handH = isDesktop ? Math.round(vp.h * 0.195) : Math.round(vp.h * 0.16);
+  const handCardW = Math.min(Math.floor((handH - 10) * (63 / 88)), isDesktop ? 132 : 94);
   const nHand = viewer.hand.length;
-  const availW = vp.w - 20;
+  const availW = vp.w - 16;
   const step =
     nHand <= 1 ? handCardW : Math.min(handCardW * 0.94, Math.max(handCardW * 0.42, (availW - handCardW) / (nHand - 1)));
   const handMargin = step - handCardW;
 
-  const tilt = isDesktop ? 8 : 4;
+  const tilt = isDesktop ? 3 : 0;
 
   const abilityButtons = (compact: boolean) => (
     <>
@@ -404,7 +404,7 @@ export default function BattleTable({ onExit }: { onExit: () => void }) {
       <NordicBackdrop combat={combat} />
 
       {/* BARRA SUPERIOR */}
-      <header className="relative z-30 flex h-10 shrink-0 items-center justify-between gap-2 border-b border-slate-700/40 bg-[#060a12]/75 px-2 backdrop-blur-md">
+      <header className="relative z-30 flex h-8 shrink-0 items-center justify-between gap-2 border-b border-slate-700/40 bg-[#060a12]/75 px-2 backdrop-blur-md">
         <div className="flex items-center gap-1.5">
           <button
             onClick={() => {
@@ -536,7 +536,7 @@ export default function BattleTable({ onExit }: { onExit: () => void }) {
 
           {/* 1. RIVALES: tableros en espejo (180°) con cartas derechas */}
           {nRiv > 0 && (
-            <section className="relative z-10 flex min-h-0 gap-1.5 sm:gap-3" style={{ flex: ratios.e }}>
+            <section className="relative z-10 flex min-h-0 gap-1 sm:gap-2" style={{ flex: ratios.e }}>
               {rivals.map((r) => {
                 const rValid = attackCellsByRival.get(r.id);
                 return (
@@ -544,7 +544,7 @@ export default function BattleTable({ onExit }: { onExit: () => void }) {
                     <PlayerPlate
                       state={state}
                       player={r}
-                      dense={nRiv >= 3 && !isDesktop}
+                      dense={!isDesktop || nRiv >= 2}
                       onClick={() => setZoomRivalId(r.id)}
                     />
                     <div className="relative min-h-0 w-full flex-1">
