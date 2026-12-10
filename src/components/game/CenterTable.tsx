@@ -58,9 +58,9 @@ export const CenterTable: React.FC<CenterTableProps> = ({
   onInspectBeast,
 }) => {
   const [ref, size] = useElementSize<HTMLDivElement>();
-  const showLabel = size.h >= 92;
-  const cardW = Math.max(26, Math.min(Math.floor((size.h - (showLabel ? 30 : 10)) * (63 / 88)), 92));
-  const dense = size.w < 560;
+  const showLabel = size.h >= 82;
+  const cardW = Math.max(28, Math.min(Math.floor((size.h - (showLabel ? 26 : 8)) * (63 / 88)), 78));
+  const dense = size.w < 540;
 
   const beastCard = state.beast ? getBeast(state.beast.cardId) : null;
   const maxVid = beastCard && state.beast ? beastCard.vid + state.beast.vidBonus : 1;

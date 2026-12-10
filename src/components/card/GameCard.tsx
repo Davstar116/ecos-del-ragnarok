@@ -160,7 +160,7 @@ function FallbackArt({ kind, subType, accent, compact }: { kind: string; subType
 }
 
 function RuneSockets({ runas, compact }: { runas: Runes; compact: boolean }) {
-  const size = compact ? '13.5%' : '10.6%';
+  const size = compact ? '15.8%' : '10.6%';
   const sockets: { key: keyof Runes; left: string; top: string }[] = [
     { key: 'up', left: '50%', top: '5.1%' },
     { key: 'down', left: '50%', top: '94.3%' },
@@ -242,10 +242,10 @@ function StatCircles({
               style={{
                 left: cx,
                 top: '85.7%',
-                width: compact ? '12.5%' : '10.1%',
+                width: compact ? '15.2%' : '10.1%',
                 aspectRatio: '1/1',
-                background: 'rgba(10,18,30,0.78)',
-                border: '1.5px solid rgba(155,220,250,0.65)',
+                background: 'rgba(10,18,30,0.84)',
+                border: '1.5px solid rgba(155,220,250,0.75)',
               }}
             >
               <img
@@ -261,10 +261,10 @@ function StatCircles({
               className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center font-extrabold leading-none"
               style={{
                 left: cx,
-                top: '90.6%',
-                fontSize: compact ? '7.2cqw' : '3.8cqw',
+                top: '91.2%',
+                fontSize: compact ? '9.8cqw' : '3.8cqw',
                 color: valColor,
-                textShadow: '0 1px 3px rgba(0,0,0,0.95)',
+                textShadow: '0 1px 3px rgba(0,0,0,0.98), 0 0 6px rgba(0,0,0,0.95)',
               }}
             >
               {it.val}
@@ -457,8 +457,8 @@ function CardFaceContent({
   const titleLen = title.length;
   const titleSize = compact
     ? titleLen > 18
-      ? '5.2cqw'
-      : '6.1cqw'
+      ? '6.1cqw'
+      : '7.2cqw'
     : titleLen > 24
       ? '3.9cqw'
       : titleLen > 16
@@ -545,7 +545,7 @@ function CardFaceContent({
             loading="lazy"
             decoding="async"
             className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]"
-            style={{ left: '50%', top: '5.1%', width: compact ? '13.5%' : '10.9%', aspectRatio: '1/1' }}
+            style={{ left: '50%', top: '5.1%', width: compact ? '15.8%' : '10.9%', aspectRatio: '1/1' }}
           />
         )}
 
@@ -556,7 +556,7 @@ function CardFaceContent({
         {cost !== null && (
           <div
             className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
-            style={{ left: '15.2%', top: '12.5%', width: compact ? '17%' : '13.5%', aspectRatio: '1/1' }}
+            style={{ left: '15.2%', top: '12.5%', width: compact ? '20.5%' : '13.5%', aspectRatio: '1/1' }}
           >
             <img
               src="/assets/ui/icono_coste.webp"
@@ -568,7 +568,7 @@ function CardFaceContent({
             />
             <span
               className="absolute font-extrabold text-white leading-none"
-              style={{ fontSize: compact ? '8.2cqw' : '5.2cqw', textShadow: '0 1px 4px #000, 0 0 8px #000' }}
+              style={{ fontSize: compact ? '10.5cqw' : '5.2cqw', textShadow: '0 1px 4px #000, 0 0 8px #000' }}
             >
               {cost}
             </span>
@@ -578,8 +578,8 @@ function CardFaceContent({
         {/* Forge Type Badge (top-right) */}
         {forgeType && (
           <div
-            className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center rounded-full bg-slate-950/80 border border-slate-400/40"
-            style={{ left: '84.8%', top: '12.5%', width: compact ? '13.5%' : '10.5%', aspectRatio: '1/1' }}
+            className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center rounded-full bg-slate-950/85 border border-slate-400/50"
+            style={{ left: '84.8%', top: '12.5%', width: compact ? '15.8%' : '10.5%', aspectRatio: '1/1' }}
           >
             <img
               src={`/assets/ui/tipo_${forgeType}.webp`}
