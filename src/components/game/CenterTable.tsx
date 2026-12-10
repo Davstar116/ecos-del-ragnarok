@@ -4,172 +4,164 @@ import type { GameState } from '../../engine/types';
 import type { BeastCard } from '../../engine/cardTypes';
 import { GameCard } from '../card/GameCard';
 import { CardBack } from '../card/CardBack';
+import { useElementSize } from '../../hooks/useElementSize';
 
 interface CenterTableProps {
   state: GameState;
-  compact: boolean; // true for mobile, false for desktop
   canAttackBeast: boolean;
   onBeastClick: () => void;
   onInspectBeast: (beast: BeastCard) => void;
 }
 
+const Stack: React.FC<{
+  cardW: number;
+  deck: 'bestia' | 'forja';
+  count: number;
+  label: string;
+  sub?: string;
+  showLabel: boolean;
+  tone: 'rose' | 'sky';
+}> = ({ cardW, deck, count, label, sub, showLabel, tone }) => (
+  <div className="flex flex-col items-center shrink-0">
+    <div style={{ width: cardW }} className="relative rounded-md deck-stack">
+      <CardBack deck={deck} />
+      <span
+        className={`absolute -bottom-1.5 -right-1.5 rounded-full px-1.5 py-0.5 text-[9px] font-black shadow border ${
+          tone === 'rose'
+            ? 'bg-rose-600 border-rose-200/70 text-white'
+            : 'bg-sky-400 border-sky-100/80 text-slate-950'
+        }`}
+      >
+        {count}
+      </span>
+    </div>
+    {showLabel && (
+      <>
+        <span
+          className={`mt-1.5 text-[8px] sm:text-[9px] font-bold uppercase tracking-wider ${
+            tone === 'rose' ? 'text-rose-300' : 'text-sky-300'
+          }`}
+        >
+          {label}
+        </span>
+        {sub && <span className="text-[8px] text-slate-400 leading-none">{sub}</span>}
+      </>
+    )}
+  </div>
+);
+
+/** Franja central de la mesa: Mazo de Bestias · Bestia activa · Mazo de la Forja. */
 export const CenterTable: React.FC<CenterTableProps> = ({
   state,
-  compact,
   canAttackBeast,
   onBeastClick,
   onInspectBeast,
 }) => {
-  const beastCard = state.beast ? getBeast(state.beast.cardId) : null;
-  const beastMaxVid = beastCard && state.beast ? beastCard.vid + state.beast.vidBonus : 1;
-  const beastCurVid = beastCard && state.beast ? Math.max(0, beastMaxVid - state.beast.fichas) : 0;
+  const [ref, size] = useElementSize<HTMLDivElement>();
+  const showLabel = size.h >= 92;
+  const cardW = Math.max(26, Math.min(Math.floor((size.h - (showLabel ? 30 : 10)) * (63 / 88)), 92));
+  const dense = size.w < 560;
 
-  const bCounts = state.beastDeckCounts ?? {
+  const beastCard = state.beast ? getBeast(state.beast.cardId) : null;
+  const maxVid = beastCard && state.beast ? beastCard.vid + state.beast.vidBonus : 1;
+  const curVid = beastCard && state.beast ? Math.max(0, maxVid - state.beast.fichas) : 0;
+
+  const bc = state.beastDeckCounts ?? {
     1: state.beastDecks[1].length,
     2: state.beastDecks[2].length,
     3: state.beastDecks[3].length,
   };
-  const totalBeastsLeft = bCounts[1] + bCounts[2] + bCounts[3];
+  const beastsLeft = bc[1] + bc[2] + bc[3];
   const forgeLeft = state.deckCount ?? state.deck.length;
 
   return (
-    <div
-      className={`relative rounded-2xl border border-amber-500/25 bg-gradient-to-r from-[#0a101d]/90 via-[#121827]/92 to-[#0a101d]/90 shadow-[0_12px_36px_rgba(0,0,0,0.65)] ${
-        compact ? 'px-2.5 py-2' : 'px-5 py-3'
-      }`}
-    >
-      <div className="flex items-center justify-between gap-2 sm:gap-5">
-        {/* LEFT: Mazo de Bestias */}
-        <div className="flex items-center gap-2.5 shrink-0">
-          <div className="flex flex-col items-center">
-            <div className={`${compact ? 'w-9' : 'w-14'} rounded-md deck-stack relative`}>
-              <CardBack deck="bestia" />
-              <span className="absolute -bottom-1.5 -right-1.5 rounded-full bg-rose-600 border border-rose-200/70 px-1.5 py-0.5 text-[9px] font-black text-white shadow">
-                {totalBeastsLeft}
+    <div ref={ref} className="absolute inset-0 flex items-center justify-center gap-[2.5%] px-1">
+      <Stack
+        cardW={cardW}
+        deck="bestia"
+        count={beastsLeft}
+        label="Bestias"
+        sub={`${bc[1]}·${bc[2]}·${bc[3]}`}
+        showLabel={showLabel}
+        tone="rose"
+      />
+
+      {beastCard && state.beast ? (
+        <div
+          onClick={canAttackBeast ? onBeastClick : () => onInspectBeast(beastCard)}
+          className={`flex min-w-0 flex-1 max-w-[400px] items-center gap-2 rounded-xl border px-1.5 py-1 cursor-pointer transition-all ${
+            canAttackBeast
+              ? 'bg-gradient-to-r from-rose-950/90 via-rose-900/70 to-rose-950/90 border-rose-400 shadow-[0_0_22px_rgba(244,63,94,0.6)]'
+              : 'bg-slate-950/70 border-rose-500/35 hover:border-rose-400/75'
+          }`}
+        >
+          <div style={{ width: cardW }} className="shrink-0 drop-shadow-[0_4px_10px_rgba(0,0,0,0.85)]">
+            <GameCard
+              card={beastCard}
+              detail="compact"
+              live={{
+                dur: beastCard.dur,
+                vid: maxVid,
+                damage: state.beast.fichas,
+                poison: state.beast.poison,
+              }}
+            />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5">
+              <span className="font-epic truncate text-[11px] sm:text-sm font-bold text-rose-100">
+                {beastCard.nombre}
+              </span>
+              <span className="shrink-0 rounded-full border border-rose-400/40 bg-rose-500/25 px-1.5 text-[8px] font-black uppercase text-rose-200">
+                T{beastCard.tier}
               </span>
             </div>
-            <span className="mt-1.5 text-[9px] font-bold uppercase tracking-wider text-rose-300">
-              Bestias
-            </span>
-          </div>
-
-          {!compact && (
-            <div className="text-[10px] text-slate-400 space-y-0.5 leading-tight">
-              <div className="font-bold text-slate-200">Nivel Activo: T{state.tier}</div>
-              <div>T1 Básicas: <strong className="text-amber-300">{bCounts[1]}</strong></div>
-              <div>T2 Interm.: <strong className="text-orange-300">{bCounts[2]}</strong></div>
-              <div>T3 Jefes: <strong className="text-rose-400">{bCounts[3]}</strong></div>
-            </div>
-          )}
-        </div>
-
-        {/* CENTER: Bestia Activa del Ragnarök */}
-        <div className="flex-1 min-w-0 flex justify-center">
-          {beastCard && state.beast ? (
-            <div
-              onClick={canAttackBeast ? onBeastClick : () => onInspectBeast(beastCard)}
-              className={`w-full max-w-md flex items-center justify-between gap-2.5 rounded-xl border cursor-pointer transition-all ${
-                compact ? 'px-2 py-1.5' : 'px-3.5 py-2'
-              } ${
-                canAttackBeast
-                  ? 'bg-gradient-to-r from-rose-950/90 via-rose-900/70 to-rose-950/90 border-rose-400 shadow-[0_0_24px_rgba(244,63,94,0.6)]'
-                  : 'bg-slate-950/75 border-rose-500/35 hover:border-rose-400/75'
-              }`}
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className={`${compact ? 'w-10' : 'w-14'} shrink-0 drop-shadow-[0_4px_12px_rgba(0,0,0,0.85)]`}>
-                  <GameCard
-                    card={beastCard}
-                    detail="compact"
-                    live={{
-                      dur: beastCard.dur,
-                      vid: beastMaxVid,
-                      damage: state.beast.fichas,
-                      poison: state.beast.poison,
-                    }}
+            <div className="mt-1 flex items-center gap-1">
+              <div className="flex gap-0.5">
+                {Array.from({ length: maxVid }).map((_, i) => (
+                  <span
+                    key={i}
+                    className={`h-1.5 sm:h-2 rounded-full ${dense ? 'w-2.5' : 'w-5'} ${
+                      i < curVid
+                        ? 'bg-gradient-to-r from-rose-500 to-amber-400 shadow-[0_0_6px_rgba(244,63,94,0.7)]'
+                        : 'bg-slate-800 border border-slate-700'
+                    }`}
                   />
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className={`font-epic font-bold text-rose-100 truncate ${compact ? 'text-[11px]' : 'text-sm'}`}>
-                      {beastCard.nombre}
-                    </span>
-                    <span className="rounded-full bg-rose-500/25 border border-rose-400/40 px-1.5 py-0.5 text-[8px] font-black uppercase text-rose-200 shrink-0">
-                      T{beastCard.tier}
-                    </span>
-                  </div>
-
-                  {!compact && (
-                    <div className="text-[10px] text-amber-200/80 truncate mt-0.5">
-                      Agro: {beastCard.agro}
-                    </div>
-                  )}
-
-                  {/* HP Segments */}
-                  <div className="mt-1 flex items-center gap-1.5 flex-wrap">
-                    <div className="flex gap-0.5">
-                      {Array.from({ length: beastMaxVid }).map((_, i) => (
-                        <span
-                          key={i}
-                          className={`${compact ? 'h-1.5 w-3.5' : 'h-2 w-6'} rounded-full ${
-                            i < beastCurVid
-                              ? 'bg-gradient-to-r from-rose-500 to-amber-400 shadow-[0_0_6px_rgba(244,63,94,0.7)]'
-                              : 'bg-slate-800 border border-slate-700'
-                          }`}
-                        />
-                      ))}
-                    </div>
-                    <span className="text-[10px] font-bold text-slate-200">
-                      🛡{beastCard.dur} · ❤{beastCurVid}/{beastMaxVid}
-                    </span>
-                    {state.beast.turnDmg > 0 && (
-                      <span className="rounded bg-rose-600 px-1 text-[9px] font-black text-white">
-                        {state.beast.turnDmg}/{beastCard.dur}
-                      </span>
-                    )}
-                  </div>
-                </div>
+                ))}
               </div>
-
-              {canAttackBeast ? (
-                <span className="btn-danger text-[10px] sm:text-xs px-2.5 sm:px-3.5 py-1.5 rounded-full shrink-0 animate-pulse">
-                  ⚔️ ATACAR
+              {state.beast.turnDmg > 0 && (
+                <span className="rounded bg-rose-600 px-1 text-[8px] font-black text-white">
+                  {state.beast.turnDmg}/{beastCard.dur}
                 </span>
-              ) : (
-                !compact && (
-                  <span className="text-[10px] text-slate-400 shrink-0">🔍 Ver</span>
-                )
               )}
             </div>
-          ) : (
-            <div className="text-xs text-slate-500 py-3">Sin Bestia activa</div>
-          )}
-        </div>
-
-        {/* RIGHT: Mazo de la Forja */}
-        <div className="flex items-center gap-2.5 shrink-0">
-          {!compact && (
-            <div className="text-right text-[10px] text-slate-400 space-y-0.5 leading-tight">
-              <div className="font-bold text-sky-200">Mazo de la Forja</div>
-              <div>Restantes: <strong className="text-sky-300">{forgeLeft}</strong></div>
-              <div>Derrotadas: <strong className="text-amber-300">{state.kills[1] + state.kills[2] + state.kills[3]}</strong></div>
+            <div className="mt-0.5 text-[9px] sm:text-[10px] font-bold text-slate-200">
+              🛡{beastCard.dur} · ❤{curVid}/{maxVid}
             </div>
-          )}
-
-          <div className="flex flex-col items-center">
-            <div className={`${compact ? 'w-9' : 'w-14'} rounded-md deck-stack relative`}>
-              <CardBack deck="forja" />
-              <span className="absolute -bottom-1.5 -right-1.5 rounded-full bg-sky-500 border border-sky-200/80 px-1.5 py-0.5 text-[9px] font-black text-slate-950 shadow">
-                {forgeLeft}
-              </span>
-            </div>
-            <span className="mt-1.5 text-[9px] font-bold uppercase tracking-wider text-sky-300">
-              Forja
-            </span>
+            {!dense && size.h >= 96 && (
+              <div className="truncate text-[10px] text-amber-200/80">Agro: {beastCard.agro}</div>
+            )}
           </div>
+          {canAttackBeast && (
+            <span className="btn-danger shrink-0 rounded-full px-2 py-1 text-[9px] sm:text-xs animate-pulse">
+              ⚔️
+              <span className="hidden sm:inline"> ATACAR</span>
+            </span>
+          )}
         </div>
-      </div>
+      ) : (
+        <div className="flex-1 text-center text-xs text-slate-500">Sin Bestia activa</div>
+      )}
+
+      <Stack
+        cardW={cardW}
+        deck="forja"
+        count={forgeLeft}
+        label="Forja"
+        sub={`${state.kills[1] + state.kills[2] + state.kills[3]} bestias caídas`}
+        showLabel={showLabel}
+        tone="sky"
+      />
     </div>
   );
 };
-
